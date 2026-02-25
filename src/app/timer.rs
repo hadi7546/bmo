@@ -9,12 +9,14 @@ use gpui_component::{ActiveTheme as _, IconName};
 
 use crate::components::timeline::TimeLine;
 use crate::components::timer::{Timer, TimerCompletedEvent, TimerTickEvent};
+use crate::components::todo::TodoList;
 use crate::events::navigation::{NavigationEvent, Screen};
 use crate::session::{Session, SessionKind, TimerPreset};
 
 pub struct TimerScreen {
     timer: Entity<Timer>,
     timeline: Entity<TimeLine>,
+    todo_list: Entity<TodoList>,
     session_index: usize,
     preset: TimerPreset,
 }
@@ -25,6 +27,7 @@ impl TimerScreen {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let timer = cx.new(|_| Timer::new());
         let timeline = cx.new(|_| TimeLine::new());
+        let todo_list = cx.new(|_| TodoList::new());
 
         // update the timeline on every tick
         cx.subscribe(&timer, {
@@ -63,6 +66,7 @@ impl TimerScreen {
         return TimerScreen {
             timer,
             timeline,
+            todo_list,
             preset: TimerPreset::default(),
             session_index: 0,
         };
@@ -203,6 +207,7 @@ impl TimerScreen {
             .flex()
             .flex_col()
             .child(self.timer_area())
+            .child(div().px_4().pb_2().child(self.todo_list.clone()))
             .when_else(
                 self.timer.read(cx).is_completed(),
                 |el| el.child(idle_footer),
